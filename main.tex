@@ -1,317 +1,285 @@
-% TODO: 'We have featured your paper "Parallelizing Counterfactual Regret Minimization" today on dailypapers.io.'
-\documentclass{article}
-\usepackage{booktabs}
-\usepackage{comment}
-\usepackage{enumitem}
-\usepackage{etaremune}
+% Build with pdflatex main.tex twice for the page count.
+\documentclass[letterpaper]{article}
+\usepackage[margin=0.69in,top=0.54in,bottom=0.69in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{fix-cm}
+\usepackage{microtype}
 \usepackage{etoolbox}
-\usepackage{fullpage}
-\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\usepackage{lastpage}
 \usepackage[hidelinks]{hyperref}
-\usepackage{ltablex}
-\usepackage{tabularx}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newif\ifverbose
 
-\newtoggle{verbose}
-\settoggle{verbose}{false}
+% Set \verbosefalse to omit the four earlier positions.
+\verbosetrue
 
-\title{Curriculum Vitae}
-\author{Juho Kim}
-\date{December 2026}
+\newcommand{\cvdate}{December 2026}
+\newcommand{\cvname}{Juho Kim}
+\newcommand{\email}{\href{mailto:juhok@cs.cmu.edu}{juhok@cs.cmu.edu}}
+\newcommand{\website}{\href{https://juhokim.net/}{juhokim.net}}
+\newcommand{\scholar}{\href{https://scholar.google.com/citations?user=iHbLHD0AAAAJ}{Google Scholar}}
+\newcommand{\github}{\href{https://github.com/AussieSeaweed/}{GitHub}}
+\newcommand{\linkedin}{\href{https://www.linkedin.com/in/aussieseaweed/}{LinkedIn}}
+\newcommand{\languages}{English and Korean}
+\hypersetup{pdftitle={\cvname\space | Curriculum Vitae},pdfauthor={\cvname},
+  pdfsubject={Curriculum Vitae, \cvdate},pdfdisplaydoctitle=true}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\newcommand{\sizeat}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\contacts}{\email\sep\website\sep\scholar\sep\github\sep\linkedin}
+\newcommand{\pagecount}{\pageref*{LastPage}}
+\newcommand{\footline}[1]{%
+  \AddToHook{shipout/foreground}{%
+    \put(\dimexpr(\paperwidth-\textwidth)/2,-\dimexpr\paperheight-29pt){%
+      \makebox[\textwidth]{#1}}}%
+}
+
+\definecolor{ink}{HTML}{171C2B}
+\definecolor{detail}{HTML}{3A475B}
+\definecolor{link}{HTML}{234A9B}
+\definecolor{ruleink}{HTML}{9AA6BB}
+\newcommand{\sep}{\hspace{7pt}{\color{ruleink}\textbullet}\hspace{7pt}}
+\newcommand{\when}[1]{{\sffamily\sizeat{10}{12}\color{detail}#1}}
+\newcommand{\note}[1]{{\sffamily\sizeat{10.4}{12.3}\color{detail}#1\par}}
+\newcommand{\captiontext}[1]{{\sffamily\bfseries\sizeat{9.5}{11}\color{link}\textls[105]{\MakeUppercase{#1}}}}
+
+% Bonsai refinement graph
+\tikzset{
+  pOne/.style={rectangle,fill=blue!65},
+  pTwo/.style={isosceles triangle,isosceles triangle apex angle=60,
+    shape border rotate=90,fill=red!60},
+  payoff/.style={diamond,fill=yellow!65}
+}
+\newcommand{\bonsaigraph}{%
+  \begin{tikzpicture}[x=18pt,y=-14pt,draw=ink,line width=.92pt,
+      every node/.style={draw=ink,inner sep=0,outer sep=0pt},
+      point/.style={circle,minimum size=5.9pt,fill=white}]
+    \node[point] (root) at (0,0) {};
+    \node[pOne,minimum size=8pt] (A) at (0,.85) {};
+    \node[point] (end) at (0,7.1) {};
+    \draw (root)--(A);
+    \foreach \x/\d in {-2/1,2/-1}{
+      \begin{scope}[shift={(\x,0)},xscale=\d]
+        \node[point,fill=cyan!45] (B) at (0,1.7) {};
+        \node[rectangle,minimum size=8pt,fill=blue!25] (C) at (0,2.55) {};
+        \node[pTwo,minimum size=10pt] (K) at (0,6.25) {};
+        \draw (A)--(B)--(C) (K)--(end);
+        \foreach \i/\s/\topcolor/\bottomcolor in {1/-1/teal!50/red!22,2/1/violet!40/magenta!45}{
+          \node[point,fill=\topcolor] (s\i) at (\s,3.4) {};
+          \node[point,fill=\bottomcolor] (t\i) at (\s,5.4) {};
+          \draw (C)--(s\i) (t\i)--(K);
+        }
+        \foreach \i/\u/\col/\s/\t in {1/-1.5/yellow!65/1/1,2/-.5/orange!55/1/2,
+          3/.5/brown!45/2/1,4/1.5/lime!60/2/2}{
+          \node[payoff,fill=\col,minimum size=9pt] (u\i) at (\u,4.4) {};
+          \draw (s\s)--(u\i)--(t\t);
+        }
+      \end{scope}
+    }
+  \end{tikzpicture}%
+}
+
+% Distinct silhouettes also distinguish sections on a monochrome printout.
+\tikzset{
+  education/.pic={\node[rectangle,fill=blue!40] {};},
+  publications/.pic={\node[pTwo,fill=red!40] {};},
+  service/.pic={\node[circle,fill=teal!42] {};},
+  employment/.pic={\node[regular polygon,regular polygon sides=6,
+    minimum size=12pt,fill=violet!40] {};},
+  projects/.pic={\draw[fill=orange!55,x=1pt,y=1pt]
+    (-2,5.3) -- (2,5.3) -- (2,2) -- (5.3,2) -- (5.3,-2) -- (2,-2)
+    -- (2,-5.3) -- (-2,-5.3) -- (-2,-2) -- (-5.3,-2) -- (-5.3,2) -- (-2,2) -- cycle;},
+  awards/.pic={\node[star,star points=5,star point ratio=1.95,
+    minimum size=12.5pt,fill=yellow!60] {};},
+  languages/.pic={\node[diamond,minimum size=11.5pt,fill=lime!60] {};}
+}
+% Align the visible bounds with the rule, including the asymmetric triangle.
+\newcommand{\sectionicon}[1]{%
+  \makebox[13pt][c]{%
+    \raisebox{\dimexpr5.375pt-.5\height\relax}{%
+      \tikz[draw=ink,line width=.8pt,line join=round,
+        every node/.style={draw=ink,inner sep=0,minimum size=10.5pt}]
+        \pic {#1};}}%
+}
+\newcommand{\heading}[2]{%
+  \par\vspace{13pt}%
+  {\sizeat{16}{19}\bfseries
+    \sectionicon{#1}%
+    \hspace{8pt}#2\hspace{10pt}{\color{ruleink}%
+    \leaders\hrule height 5.6pt depth -5.15pt\hfill\kern0pt}\par}%
+  \vspace{7pt}%
+}
+\newcommand{\major}[1]{\enspace\textperiodcentered\enspace Major in #1}
+\newcommand{\school}[5]{%
+  {\bfseries #2}\hfill\when{#1}\par
+  \note{#3\quad\textit{Advisor}\enspace #4}%
+  \ifstrempty{#5}{}{\note{\textit{Thesis}\enspace #5}}%
+  \vspace{5pt}%
+}
+\newcommand{\groupname}[1]{\vspace{2.5pt}\captiontext{#1}\par\vspace{6pt}}
+% Year, authors, linked title, venue, and optional note.
+\newcommand{\paper}[5]{%
+  \begingroup
+    \leftskip=35pt
+    \sizeat{11.2}{13.3}%
+    \noindent\llap{\makebox[35pt][l]{\sffamily\bfseries\sizeat{10.4}{13}\color{detail}#1}}#3\par
+    \note{#2\sep\textit{#4}\ifstrempty{#5}{}{\sep #5}}%
+  \endgroup
+  \vspace{5.75pt}%
+}
+\newcommand{\job}[4]{%
+  {\bfseries #2}\hfill\when{#1}\par
+  \note{\textbf{\color{link}#3}\ifstrempty{#4}{}{\sep #4}}%
+  \vspace{9pt}%
+}
+\newcommand{\repo}[2]{\href{https://github.com/uoftcprg/#1}{#2}}
+\newcommand{\project}[4]{%
+  \begingroup
+    \leftskip=53pt
+    \noindent\llap{\makebox[53pt][l]{\sffamily\bfseries\sizeat{10.4}{13}\color{detail}#1}}%
+    {\bfseries\repo{#2}{#3}}\hfill{\sffamily\sizeat{10.4}{12.3}\color{link}\repo{#2}{uoftcprg/#2}}\par
+    \ifstrempty{#4}{}{\note{#4}}%
+  \endgroup
+  \vspace{5pt}%
+}
+\newcommand{\award}[4]{%
+  {\bfseries #2}\hfill\when{#1}\par
+  \note{\textbf{\color{link}#3}\sep #4}\vspace{5pt}%
+}
+\newcommand{\folio}{%
+  \footline{\sffamily\sizeat{9.5}{11}\color{detail}\cvname\sep Curriculum vitae
+      \hfill\cvdate\sep\thepage\,/\,\pagecount}%
+}
+
+\newcommand{\jk}{J.\ Kim}
+\newcommand{\tsandholm}{\href{https://www.cs.cmu.edu/~sandholm/}{T.\ Sandholm}}
 
 \begin{document}
+\color{ink}\raggedright\sizeat{11.3}{13.5}
+\folio
+\begin{minipage}[c]{\dimexpr\linewidth-110pt}
+  {\bfseries\sizeat{34}{37}\cvname\par}
+  \vspace{5pt}
+  {\sffamily\sizeat{11}{13}\color{link}\contacts\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{91pt}
+  \resizebox{\linewidth}{!}{\bonsaigraph}
+\end{minipage}
 
-	\maketitle
+\heading{education}{Education}
+\school{Aug 2025 -- Present}{\href{https://www.cmu.edu/}{Carnegie Mellon University}}
+  {PhD in Computer Science}
+  {\href{https://www.cs.cmu.edu/~sandholm/}{Tuomas Sandholm}}{}%
+\school{Sep 2019 -- Jun 2025}{\href{https://www.utoronto.ca/}{University of Toronto}}
+  {BASc in Engineering Science with~honours\major{Machine Intelligence}}
+  {\href{http://www.cs.toronto.edu/~guerzhoy/}{Michael Guerzhoy}}
+  {Observing the Southern US Honor Culture Using Large-Scale Social Media Analysis}%
 
-	\section*{Education}
+\heading{publications}{Publications}
 
-	\begin{tabularx}{\textwidth}{r X}
-		& \textbf{\href{https://www.cmu.edu/}{Carnegie Mellon University}} \\*
-		08/2025 -- Present & \textit{Doctor of Philosophy in Computer Science} \\*
-		& {\small Advisor: \href{https://www.cs.cmu.edu/~sandholm/}{Tuomas Sandholm}} \\*
-		\addlinespace
-		& \textbf{\href{https://www.utoronto.ca/}{University of Toronto}} \\*
-		09/2019 -- 06/2025 & \textit{Bachelor of Applied Science in Engineering Science (with honours\iftoggle{verbose}{, CGPA: 3.57/4.00}{})} \\*
-		& {\small Major in Machine Intelligence\iftoggle{verbose}{ (GPA: 3.82/4.00)}{}} \\*
-		& {\small Thesis: Observing the Southern US Honor Culture Using Large-Scale Social Media Analysis} \\*
-		& {\small Advisor: \href{http://www.cs.toronto.edu/~guerzhoy/}{Michael Guerzhoy}} \\*
-		\iftoggle{verbose}{
-			\addlinespace
-			& \textbf{\href{https://schoolweb.tdsb.on.ca/yorkmillsci/}{York Mills Collegiate Institute}} \\*
-			09/2016 -- 06/2019 & \textit{High School Diploma} \\*
-		}{}
-	\end{tabularx}
+\groupname{Journal articles}
+\paper{2026}{\jk}
+  {\href{https://doi.org/10.1017/psrm.2026.10121}{Racialization of the Democratic Peace in Foundational Embedding~Models}}
+  {Political Science Research and Methods}{}%
+\paper{2025}{\jk}
+  {\href{https://doi.org/10.1109/TG.2023.3325637}{PokerKit: A Comprehensive Python Library for Fine-Grained Multi-Variant Poker Game Simulations}}
+  {IEEE Transactions on Games}{17(1), 32--39}%
 
-	\section*{Publications}
+\groupname{Conference papers}
+\paper{2027}{\jk{} and \tsandholm}
+  {Parallelizing Counterfactual Regret Minimization}
+  {AAMAS}{15.5\%~acceptance~rate}%
+\paper{2026}{\jk, \href{https://feifang.info/}{F.\ Fang}, and \tsandholm}
+  {\href{https://openreview.net/forum?id=AM8CDDd3XE}{Watermarking Game-Playing Agents in Perfect-Information Extensive-Form Games}}
+  {NeurIPS}{25.7\%~acceptance~rate}%
+\paper{2025}{\jk}
+  {\href{https://doi.org/10.1109/CoG64752.2025.11114139}{Empirical Validation of the Independent Chip Model}}
+  {CoG}{Short paper, 42\%~acceptance~rate}%
+\paper{2024}{\jk}
+  {\href{https://doi.org/10.1109/CoG60054.2024.10645611}{Recording and Describing Poker Games}}
+  {CoG}{41.1\%~acceptance~rate}%
 
-	\subsection*{Journals}
+\groupname{Workshop paper}
+\paper{2024}{\jk{} and \href{https://www.cs.toronto.edu/~guerzhoy/}{M.\ Guerzhoy}}
+  {\href{https://doi.org/10.18653/v1/2024.sicon-1.1}{Observing the Southern US Culture of Honor Using Large-Scale Social Media Analysis}}
+  {SICon}{}%
 
-	\begin{etaremune}
-		\item \textbf{J. Kim} (2026). \href{https://doi.org/10.1017/psrm.2026.10121}{Racialization of the Democratic Peace in Foundational Embedding Models}. In: \textit{Political Science Research and Methods}.
-		\item \textbf{J. Kim} (2025). \href{https://doi.org/10.1109/TG.2023.3325637}{PokerKit: A Comprehensive Python Library for Fine-Grained Multi-Variant Poker Game Simulations}. In: \textit{IEEE Transactions on Games}, 17 (1), 32-39.
-	\end{etaremune}
+\groupname{Working papers}
+\paper{2026}{\jk{} and \tsandholm}
+  {\href{https://doi.org/10.48550/arXiv.2608.14977}{Watermarked Game Solving via Perturbed~Regret~Minimization}}
+  {arXiv~2608.14977}{}%
+\paper{2026}{\jk{} and \tsandholm}
+  {\href{https://doi.org/10.48550/arXiv.2605.15543}{Domain-Independent Game Abstraction using Word~Embedding~Techniques}}
+  {arXiv~2605.15543}{}%
+\paper{2026}{\jk{} and \tsandholm}
+  {\href{https://doi.org/10.48550/arXiv.2605.14261}{Heuristic Pathologies and Further Variance Reduction via Uncertainty Propagation in the AIVAT~Family of Techniques}}
+  {arXiv~2605.14261}{}%
 
-	\subsection*{Conferences}
+\heading{service}{Academic service}
+Reviewer, \textit{IEEE Transactions on Games}\hfill\when{Sep 2024}\par
 
-	\begin{etaremune}
-		\item \textbf{J. Kim} and \href{https://www.cs.cmu.edu/~sandholm/}{T. Sandholm} (2027). Parallelizing Counterfactual Regret Minimization. In: \textit{Proceedings of the International Conference on Autonomous Agents and Multiagent Systems (AAMAS)}. (Acceptance rate: 15.5\%)
-		\item \textbf{J. Kim}, \href{https://feifang.info/}{F. Fang}, and \href{https://www.cs.cmu.edu/~sandholm/}{T. Sandholm} (2026). \href{https://openreview.net/forum?id=AM8CDDd3XE}{Watermarking Game-Playing Agents in Perfect-Information Extensive-Form Games}. In: \textit{Proceedings of the Annual Conference on Neural Information Processing Systems (NeurIPS)}. (Acceptance rate: 25.7\%)
-		\item \textbf{J. Kim} (2025). \href{https://doi.org/10.1109/CoG64752.2025.11114139}{Empirical Validation of the Independent Chip Model}. In: \textit{Proceedings of the IEEE Conference on Games (CoG)}. (Short paper, acceptance rate: 42\%)
-		\item \textbf{J. Kim} (2024). \href{https://doi.org/10.1109/CoG60054.2024.10645611}{Recording and Describing Poker Games}. In: \textit{Proceedings of the IEEE Conference on Games (CoG)}. (Acceptance rate: 41.1\%)
-	\end{etaremune}
+\newpage
 
-	\subsection*{Workshops}
+\heading{employment}{Employment}
+\job{Aug 2025 -- Present}
+  {\href{https://www.cs.cmu.edu/}{Carnegie Mellon University School of Computer Science}}
+  {Research Assistant}{}%
+\job{Jun 2025 -- Present}
+  {\href{https://uoftcprg.com/}{Universal, Open, Free, and Transparent Computer Poker Research Group}}
+  {Director}{}%
+\job{Apr 2024 -- Jun 2025}
+  {\href{https://www.phenompoker.com/}{Phenom Poker}}
+  {Software Consultant}
+  {Researched and encoded the rules of more than 30 regional poker variants. Built software to control cash game and tournament tables in real time.}%
+\job{Jan 2024 -- Jun 2025}
+  {\href{https://a5labs.co/}{A5 Labs}}
+  {Software Consultant}
+  {Built a server to benchmark poker AI agents and human players. Implemented client--server protocols and a system to reduce variance in poker results.}%
+\ifverbose
+  \job{Aug 2023 -- Dec 2023}
+    {\href{https://www.prattwhitney.com/}{Pratt \& Whitney Canada}}
+    {Automation Engineer Intern}
+    {Used CNC and CMM programming to digitize engine part definitions, manufacturing processes, and uses in CAD. Developed algorithms to automate this work.}%
+  \job{May 2023 -- Aug 2023}
+    {\href{https://inside.rotman.utoronto.ca/financelab/}{BMO Financial Group Finance Research and Trading Lab}}
+    {Lab Assistant}
+    {Analyzed daily trade and quote data from U.S. equity exchanges to develop trading cases for students. Researched statistical methods for assessing learning outcomes.}%
+  \job{May 2022 -- May 2023}
+    {\href{https://www.huawei.com/ca/}{Huawei Technologies Canada}}
+    {Software Engineer Intern}
+    {Implemented conflict-free replicated data types and commands for Huawei Distributed Cache Services for Redis. Automated cloud database deployments and integration tests for a roughly 4000\% speedup.}%
+  \job{May 2021 -- Aug 2021}
+    {\href{https://introspect.ca/}{Introspect Technology}}
+    {Software Engineer Intern}
+    {Developed and improved test suites for high-speed digital interfaces, including clock jitter, eye scans, and BERT scans. Researched and implemented SLVS-EC and DisplayPort standards.}%
+\fi
 
-	\begin{etaremune}
-		\item \textbf{J. Kim} and \href{https://www.cs.toronto.edu/~guerzhoy/}{M. Guerzhoy} (2024). \href{https://doi.org/10.18653/v1/2024.sicon-1.1}{Observing the Southern US Culture of Honor Using Large-Scale Social Media Analysis}. In: \textit{Proceedings of the Workshop on Social Influence in Conversations (SICon)}.
-	\end{etaremune}
+\heading{projects}{Open-source projects}
+\project{Software}{pokerkit}{PokerKit}{An open-source Python library for poker simulation, hand evaluation, and statistical analysis.}%
+\project{Standard}{phh-std}{Poker Hand History File Format Specification}{}%
+\project{Dataset}{phh-dataset}{Poker Hand Histories}{}%
+\project{Dataset}{pt-dataset}{Poker Tournaments}{}%
 
-	\subsection*{Working Papers}
+\heading{awards}{Honors and awards}
+\award{Mar 2023}
+  {\href{https://terminal.c1games.com/}{Spring 2023 Terminal Midwest Regional}}
+  {\href{https://www.credential.net/950d22c3-1b72-45d8-bf12-732c7ff54927}{1st place}}
+  {Best algorithm in a field of 100 competitors.}%
+\award{Feb 2023}
+  {\href{https://ritc.rotman.utoronto.ca/}{2023 Rotman International Trading Competition}}
+  {4th overall}
+  {1st in the algorithm case among 40 universities.}%
+\award{May 2019}
+  {\href{https://www.cemc.uwaterloo.ca/contests/ccc-cco.html}{2019 Canadian Computing Olympiad}}
+  {Silver medal}
+  {Two-day competition for 30 of Canada's top high school programmers.}%
 
-	\begin{etaremune}
-		\item \textbf{J. Kim} and \href{https://www.cs.cmu.edu/~sandholm/}{T. Sandholm} (2026). \href{https://doi.org/10.48550/arXiv.2608.14977}{Watermarked Game Solving via Perturbed Regret Minimization}.
-		\item \textbf{J. Kim} and \href{https://www.cs.cmu.edu/~sandholm/}{T. Sandholm} (2026). \href{https://doi.org/10.48550/arXiv.2605.15543}{Domain-Independent Game Abstraction using Word Embedding Techniques}.
-		\item \textbf{J. Kim} and \href{https://www.cs.cmu.edu/~sandholm/}{T. Sandholm} (2026). \href{https://doi.org/10.48550/arXiv.2605.14261}{Heuristic Pathologies and Further Variance Reduction via Uncertainty Propagation in the AIVAT Family of Techniques}.
-		\iftoggle{verbose}{
-			\item \textbf{J. Kim} (2025). \href{https://doi.org/10.48550/arXiv.2408.14778}{GPU-Accelerated Counterfactual Regret Minimization}.
-			\item A. Raeisdanaei, \textbf{J. Kim}, M. Liao, and S. Kochhar (2025). \href{https://doi.org/10.48550/arXiv.2503.12043}{An LLM-Integrated Framework for Completion, Management, and Tracing of STPA}.
-			\item \textbf{J. Kim} (2023). \href{https://doi.org/10.48550/arXiv.2311.07623}{PadChannel: Improving CNN Performance through Explicit Padding Encoding}.
-		}{}
-	\end{etaremune}
-
-	\iftoggle{verbose}{
-		\subsection*{Selected Presentations}
-
-		\begin{etaremune}
-			\item \textbf{J. Kim}, M. Guerzhoy (2024). Observing the Southern US Culture of Honor Using Large-Scale Social Media Analysis. In: \textit{10\textsuperscript{th} International Conference on Computational Social Science IC\textsuperscript{2}S\textsuperscript{2}}. (Extended abstract, poster, acceptance rate: 88.6\%)
-			\item \textbf{J. Kim} (May 16, 2024). Variance Reduction Techniques and their Applications to Poker. In: \textit{AceGuardian Seminar}.
-		\end{etaremune}
-	}{}
-
-	\section*{Reviewer Services}
-
-	\begin{itemize}[noitemsep]
-		\item \textit{IEEE Transactions on Games} (09/2024).
-	\end{itemize}
-
-	\section*{Employment}
-
-	\begin{tabularx}{\textwidth}{r X}
-		& \textbf{\href{https://www.cs.cmu.edu/}{Carnegie Mellon University School of Computer Science}} \\*
-		08/2025 -- Present & \textit{Research Assistant} \\
-		\addlinespace
-		& \textbf{\href{https://uoftcprg.com/}{Universal, Open, Free, and Transparent Computer Poker Research Group}} \\*
-		06/2025 -- Present & \textit{Director} \\
-		\addlinespace
-		& \textbf{\href{https://www.phenompoker.com/}{Phenom Poker}} \\*
-		04/2024 -- 06/2025 & \textit{Software Consultant} \\*
-		& {\small Researched over 30 regional poker variants and encoded their rules into software.} \\*
-		& {\small Implemented real-time control of poker tables in cash-game and tournament settings.} \\
-		\addlinespace
-		& \textbf{\href{https://a5labs.co/}{A5 Labs}} \\*
-		01/2024 -- 06/2025 & \textit{Software Consultant} \\*
-		& {\small Created a server environment to benchmark the performances of various poker AI agents and humans.} \\*
-		& {\small Implemented various protocols to facilitate poker server/client communications.} \\*
-		& {\small Implemented a variance reduction system for poker game results.} \\
-		\addlinespace
-		& \textbf{\href{https://www.prattwhitney.com/}{Pratt \& Whitney Canada}} \\*
-		08/2023 -- 12/2023 & \textit{Automation Engineer Intern} \\*
-		& {\small Digitalized engine part definitions, manufacturing, and uses in CAD software, through CNC and CMM programming.} \\*
-		& {\small Developed algorithms to automate and increase the efficiency of digitalization activities.} \\
-		\iftoggle{verbose}{
-			\addlinespace
-			& \textbf{\href{https://jasminechatbot.com/}{Jasmine AI}} \\*
-			06/2023 -- 08/2023 & \textit{Software Consultant} \\*
-			& {\small Developed the company's real estate chatbot by leveraging OpenAI API and prompt engineering.} \\*
-			& {\small Developed the company's backend server using Django from scratch.} \\
-		}{}
-		\addlinespace
-		& \textbf{\href{https://inside.rotman.utoronto.ca/financelab/}{BMO Financial Group Finance Research and Trading Lab}} \\*
-		05/2023 -- 08/2023 & \textit{Lab Assistant} \\*
-		& {\small Analyzed and Processed daily Trade and Quote data from U.S. equity exchanges for educational trading case development.} \\*
-		& {\small Researched statistical methods and techniques for analyzing student learning outcomes.} \\
-		\addlinespace
-		& \textbf{\href{https://www.huawei.com/ca/}{Huawei Technologies Canada}} \\*
-		05/2022 -- 05/2023 & \textit{Software Engineer Intern} \\*
-		& {\small Developed the Huawei Distributed Cache Services for Redis featuring conflict-free replicated data types and commands.} \\*
-		& {\small Automated deployments and integration test suites of cloud database services to achieve around 4000\% speedup.} \\
-		\addlinespace
-		& \textbf{\href{https://introspect.ca/}{Introspect Technology}} \\*
-		05/2021 -- 08/2021 & \textit{Software Engineer Intern} \\*
-		& {\small Designed or improved testing suites for high-speed digital applications and measurement equipment like jitter-clock, eye scans, and BERT scans.} \\*
-		& {\small Researched and implemented various high-speed interface standards and specifications such as SLVS-EC and DisplayPort.} \\*
-	\end{tabularx}
-
-	\iftoggle{verbose}{
-		\section*{Extracurriculars}
-
-		\begin{tabularx}{\textwidth}{r X}
-			& \textbf{\href{https://uoftcprg.com/}{University of Toronto Computer Poker Student Research Group}} \\*
-			05/2023 -- 06/2025 & \textit{Student Director} \\*
-			& {\small Spearheaded numerous poker projects, some of which have seen widespread adoption in both the industry and academia.} \\*
-			& {\small Published two papers in academic venues.} \\*
-			& {\small Formed partnerships and consulted firms in the poker software space.} \\
-			\addlinespace
-			& \textbf{\href{https://www.blueskysolar.org/}{Blue Sky Solar Racing}} \\*
-			06/2023 -- 06/2025 & \textit{Software Lead} \\*
-			& {\small Developed a centralized vehicle computing platform incorporating fail-safe designs for various failover scenarios.} \\*
-			& {\small Implemented unit tests to test vehicle code logic through hardware mocking.} \\*
-			& {\small Wrote integration tests to test the vehicle in a safe-controlled environment.} \\*
-			08/2022 -- 06/2023 & \textit{Software Member} \\*
-			& {\small Developed a distributed control system for the solar vehicle through embedded C software design on STM32 microcontrollers.} \\*
-			& {\small Wrote a battery state-of-charge estimation algorithm with an extended Kalman filter.} \\
-			\addlinespace
-			& \textbf{\href{https://uoftpoker.com/}{University of Toronto Poker Club}} \\*
-			05/2020 -- 05/2023 & \textit{Co-President / Events Lead} \\*
-			& {\small Managed and advertized various poker events on the University of Toronto St. George campus.} \\*
-			& {\small Formed coalitions and partnerships with fellow student poker groups in neighbouring universities.} \\*
-			09/2019 -- 05/2020 & \textit{Member} \\
-			\addlinespace
-			& \textbf{\href{https://schoolweb.tdsb.on.ca/yorkmillsci/Departments/Computer-Science/Clubs}{York Mills Collegiate Institute Programming Club}} \\*
-			06/2018 -- 06/2019 & \textit{Co-President} \\*
-			& {\small Hosted workshops and lectures on various algorithms and data structures for high school students.} \\*
-			& {\small Formed teams and participated in local programming competitions.} \\*
-			09/2017 -- 06/2018 & \textit{Member} \\*
-			& {\small Participated in local programming competitions.} \\*
-		\end{tabularx}
-	}{}
-
-	\section*{Projects}
-
-	\iftoggle{verbose}{
-		\subsection*{Software}
-
-		\begin{itemize}[noitemsep]
-			\item PokerKit: An open-source Python library for poker game simulations, hand evaluations, and statistical analysis. GitHub: \href{https://github.com/uoftcprg/pokerkit}{uoftcprg/pokerkit}.
-			\item GPUGT: GPU parallelizable implementation of counterfactual regret minimization. GitHub: \href{https://github.com/uoftcprg/gpugt}{uoftcprg/gpugt}.
-			\item Cardroom: A Django application for poker tournament and table management. GitHub: \href{https://github.com/uoftcprg/cardroom}{uoftcprg/cardroom}.
-			\item PVAT: Python implementations of variance reduction techniques for extensive-form games. GitHub: \href{https://github.com/uoftcprg/pvat}{uoftcprg/pvat}.
-			\item PokerCMD: Command line tools for poker-related calculations. GitHub: \href{https://github.com/uoftcprg/pokercmd}{uoftcprg/pokercmd}.
-			\item Revolution: The software for the next generation electrical system for Blue Sky Solar Racing. GitHub: \href{https://github.com/blueskysolarracing/revolution}{blueskysolarracing/revolution}.
-			\item BattLib: A library for battery SOC calculation using EKF. GitHub: \href{https://github.com/blueskysolarracing/battlib}{blueskysolarracing/battlib}.
-			\item ICLib: A collection of integrated circuit libraries in pure Python. GitHub: \href{https://github.com/blueskysolarracing/iclib}{blueskysolarracing/iclib}.
-			\item Door: A comprehensive Python library for synchronization proxies. GitHub: \href{https://github.com/blueskysolarracing/door}{blueskysolarracing/door}.
-			\item Borealis: Blue Sky Solar Racing's Gen11 vehicle compute platform. GitHub: \href{https://github.com/blueskysolarracing/borealis}{blueskysolarracing/borealis}.
-			\item RITC: A Python library for interacting with the Rotman Interactive Trader Market Simulator Client Application. GitHub: \href{https://github.com/AussieSeaweed/ritc}{AussieSeaweed/ritc}.
-			\item math2: A Python package for various math functions. GitHub: \href{https://github.com/AussieSeaweed/math2}{AussieSeaweed/math2}.
-			\item Snek AI: An AI program that plays the snek game. GitHub: \href{https://github.com/AussieSeaweed/snek-ai}{AussieSeaweed/snek-ai}.
-			\item Data Structure Visualization: A visualization of a binary search tree, created using processing. GitHub: \href{https://github.com/AussieSeaweed/data-structure-visualization}{AussieSeaweed/data-structure-visualization}.
-			\item Zombies and Monies: A top-down 2D zombie shooter game. GitHub: \href{https://github.com/AussieSeaweed/zombies-and-monies}{AussieSeaweed/zombies-and-monies}.
-			\item Tank Game Offline: A top-down 2D tank shooter game. GitHub: \href{https://github.com/AussieSeaweed/tank-game-offline}{AussieSeaweed/tank-game-offline}.
-			\item Crimson: A simple 3D object viewer. GitHub: \href{https://github.com/AussieSeaweed/crimson}{AussieSeaweed/crimson}.
-			\item Chess Classic: A Modern Chess GUI. GitHub: \href{https://github.com/AussieSeaweed/chess-classic}{AussieSeaweed/chess-classic}.
-		\end{itemize}
-
-		\subsection*{Standards}
-
-		\begin{itemize}[noitemsep]
-			\item Poker Hand History File Format Specification. GitHub: \href{https://github.com/uoftcprg/phh-std}{uoftcprg/phh-std}.
-		\end{itemize}
-
-		\subsection*{Datasets}
-
-		\begin{itemize}[noitemsep]
-			\item Poker Hand Histories: A dataset of poker hand histories. GitHub: \href{https://github.com/uoftcprg/phh-dataset}{uoftcprg/phh-dataset}.
-		\item Poker Hand Strengths: A dataset of poker hand strengths. GitHub: \href{https://github.com/uoftcprg/phs-dataset}{uoftcprg/phs-dataset}.
-			\item Poker Statistical Analyses: A dataset of poker statistical analysis calculations. GitHub: \href{https://github.com/uoftcprg/psa-dataset}{uoftcprg/psa-dataset}.
-			\item Poker Tournaments: A dataset of poker tournaments. GitHub: \href{https://github.com/uoftcprg/pt-dataset}{uoftcprg/pt-dataset}.
-		\end{itemize}
-
-		\subsection*{Websites}
-
-		\begin{itemize}[noitemsep]
-			\item University of Toronto Poker Club. GitHub: \href{https://github.com/uoftcprg/uoftpoker-website}{uoftcprg/uoftpoker-websit}.
-			\item Universal, Open, Free, and Transparent Computer Poker Research Group. GitHub: \href{https://github.com/uoftcprg/uoftcprg-website}{uoftcprg/uoftcprg-websit}.
-			\item Personal Website: My personal website. GitHub: \href{https://github.com/AussieSeaweed/personal-website}{AussieSeaweed/personal-websit}.
-		\end{itemize}
-	}{
-		\begin{itemize}[noitemsep]
-			\item PokerKit: An open-source Python library for poker game simulations, hand evaluations, and statistical analysis. GitHub: \href{https://github.com/uoftcprg/pokerkit}{uoftcprg/pokerkit}.
-			\item Poker Hand History File Format Specification. GitHub: \href{https://github.com/uoftcprg/phh-std}{uoftcprg/phh-std}.
-			\item Poker Hand Histories: A dataset of poker hand histories. GitHub: \href{https://github.com/uoftcprg/phh-dataset}{uoftcprg/phh-dataset}.
-			\item Poker Tournaments: A dataset of poker tournaments. GitHub: \href{https://github.com/uoftcprg/pt-dataset}{uoftcprg/pt-dataset}.
-		\end{itemize}
-	}
-
-	\section*{Honors and Awards}
-
-	\begin{tabularx}{\textwidth}{r X}
-		& \textbf{\href{https://terminal.c1games.com/}{Spring 2023 Terminal Midwest Regional}} \\*
-		03/2023 & \textit{\href{https://www.credential.net/950d22c3-1b72-45d8-bf12-732c7ff54927}{1st Place}} \\*
-		& {\small Issued by: Citadel; Citadel Securities; and Correlation One} \\*
-		& {\small Awarded the first prize for developing the best algorithm in the Midwest Region from a field of 100 competitors.} \\
-		\addlinespace
-		& \textbf{\href{https://ritc.rotman.utoronto.ca/}{2023 Rotman International Trading Competition}} \\*
-		02/2023 & \textit{4th Place} \\*
-		& {\small Issued by: Rotman School of Management; University of Toronto; and BMO Finance Group Finance Research and Trading Lab} \\*
-		& {\small Placed fourth place overall and awarded first prize in the algorithm case of the trading competition from a field of 40 universities.} \\
-		\iftoggle{verbose}{
-			\addlinespace
-			& \textbf{\href{https://inside.rotman.utoronto.ca/financelab/}{2023 Rotman Online Trading Competition}} \\*
-			01/2023 & \textit{2nd Place} \\*
-			& {\small Issued by: Rotman School of Management; University of Toronto; and BMO Finance Group Finance Research and Trading Lab} \\*
-			& {\small Qualified to represent the University of Toronto in the Rotman International Trading Competition by placing in the top two teams among around 100 teams.} \\
-			\addlinespace
-			& \textbf{\href{https://www.engineering.utoronto.ca/}{Faculty of Applied Science and Engineering} Dean's Honour List} \\*
-			2025 Winter & \textit{Dean's Honour List} \\*
-			2024 Fall & \textit{Dean's Honour List} \\*
-			2022 Winter & \textit{Dean's Honour List} \\*
-			2021 Fall & \textit{Dean's Honour List} \\*
-			2020 Winter & \textit{Dean's Honour List} \\*
-			2019 Fall & \textit{Dean's Honour List} \\*
-			& {\small Issued by: University of Toronto} \\
-			\addlinespace
-			& \textbf{\href{https://www.engineering.utoronto.ca/}{Faculty of Applied Science and Engineering} Admission Scholarship} \\*
-			10/2019 & \textit{Admission Scholarship} \\*
-			& {\small Issued by: University of Toronto} \\
-			& {\small Received an award of \$2,000 CAD.} \\
-		}{}
-		\addlinespace
-		& \textbf{\href{https://www.cemc.uwaterloo.ca/contests/ccc-cco.html}{2019 Canadian Computing Olympiad}} \\*
-		05/2019 & \textit{Silver Medalist} \\*
-		& {\small Issued by: University of Waterloo} \\*
-		& {\small Competed in a two-day long competitive programming competition from a field of 30 top high-schoolers in Canada.} \\
-		\iftoggle{verbose}{
-			\addlinespace
-			& \textbf{\href{https://www.cemc.uwaterloo.ca/contests/ccc-cco.html}{2019 Canadian Computing Competition}} \\*
-			02/2019 & \textit{Group 1} \\*
-			& {\small Issued by: University of Waterloo} \\*
-			& {\small Qualified for Canadian Computing Olympiads from a field of 2000 high school students by scoring in the topmost score bracket.} \\
-			\addlinespace
-			& \textbf{\href{https://schoolweb.tdsb.on.ca/yorkmillsci/}{York Mills Collegiate Institute} Academic Proficiency Award} \\*
-			2019 & \textit{Computer Science Academic Proficiency Award} \\*
-			2018 & \textit{Computer Science Academic Proficiency Award} \\*
-			2017 & \textit{Computer Science Academic Proficiency Award} \\*
-			& {\small Issued by: York Mills Collegiate Institute} \\
-			\addlinespace
-			& \textbf{\href{https://www.cemc.uwaterloo.ca/contests/gauss.html}{2014 Gauss Contest}} \\*
-			May 2014 & \textit{Canadian Student Honour Roll -- Grade 7} \\*
-			& {\small Issued by University of Waterloo.}. \\*
-			& {\small Achieved a perfect score.} \\*
-		}{}
-	\end{tabularx}
-
-	\iftoggle{verbose}{
-		\section*{Standardized Tests}
-
-		\begin{itemize}[noitemsep]
-			\item GRE: 162 in Verbal (89th Percentile); 167 in Quant (83rd Percentile); 3.5 in AWA (38th Percentile)
-			\item IELTS: Band 8.5 (9.0 in Listening, 9.0 in Reading, 7.0 in Writing, 8.0 in Speaking)
-		\end{itemize}
-	}{}
-
-	\section*{Personal Information}
-
-	\begin{itemize}[noitemsep]
-		\item Full Name: Juho Kim.
-		\item Languages: English and Korean.
-		\item Email: \href{mailto:juhok@cs.cmu.edu}{juhok@cs.cmu.edu}.
-		\item Website: \url{https://juhokim.net/}.
-		\item Google Scholar: \url{https://scholar.google.com/citations?user=iHbLHD0AAAAJ}.
-		\item Github: \url{https://github.com/AussieSeaweed/}.
-		\item LinkedIn: \url{https://www.linkedin.com/in/aussieseaweed/}.
-		\iftoggle{verbose}{
-			\item YouTube: \url{https://www.youtube.com/@AussieSeaweed}.
-		}{}
-	\end{itemize}
-
+\heading{languages}{Languages}
+\languages
 \end{document}
